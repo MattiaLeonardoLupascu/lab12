@@ -1,5 +1,7 @@
 package it.unibo.es1;
 
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -8,14 +10,21 @@ import java.util.List;
 public class LogicsImpl implements Logics {
 
     private static final String ERROR_MESSAGE = "Unimplemented method";
-
+    private static final Boolean OUT = false;
+    private static final Boolean IN = true;
+    private final int size;
+    private final List<Integer> values;
     /**
      * Constructor.
      *
      * @param size the size of the logics
      */
     public LogicsImpl(final int size) {
-        throw new UnsupportedOperationException(ERROR_MESSAGE);
+        this.size = size;
+        this.values = new ArrayList<>(size);
+        for (int i = 0;i < size;i++) {
+            this.values.add(0);
+        }
     }
 
     /**
@@ -23,7 +32,7 @@ public class LogicsImpl implements Logics {
      */
     @Override
     public int size() {
-        throw new UnsupportedOperationException(ERROR_MESSAGE);
+        return this.size;
     }
 
     /**
@@ -31,7 +40,7 @@ public class LogicsImpl implements Logics {
      */
     @Override
     public List<Integer> values() {
-        throw new UnsupportedOperationException(ERROR_MESSAGE);
+        return this.values;
     }
 
     /**
@@ -39,7 +48,11 @@ public class LogicsImpl implements Logics {
      */
     @Override
     public List<Boolean> enabledStates() {
-        throw new UnsupportedOperationException(ERROR_MESSAGE);
+        List<Boolean> states = new ArrayList<>();
+        for (int elem : this.values) {
+            states.add(elem >= this.size ? OUT : IN);
+        }
+        return states;
     }
 
     /**
@@ -47,7 +60,10 @@ public class LogicsImpl implements Logics {
      */
     @Override
     public int hit(final int elem) {
-        throw new UnsupportedOperationException(ERROR_MESSAGE);
+        int value = this.values.get(elem);
+        value++;
+        this.values.set(elem, value);
+        return this.values.get(elem);
     }
 
     /**
@@ -55,7 +71,18 @@ public class LogicsImpl implements Logics {
      */
     @Override
     public String result() {
-        throw new UnsupportedOperationException(ERROR_MESSAGE);
+        String result = "<<";
+        Iterator<Integer> it = this.values.iterator();
+        while (it.hasNext()){
+            int elem = it.next();
+            String stringElem = Integer.toString(elem);
+            result = result.concat(stringElem);
+            if (it.hasNext()) {
+                result = result.concat("|");
+            }
+        }
+        result = result.concat(">>");
+        return result;
     }
 
     /**
@@ -63,6 +90,14 @@ public class LogicsImpl implements Logics {
      */
     @Override
     public boolean toQuit() {
-        throw new UnsupportedOperationException(ERROR_MESSAGE);
+        Iterator<Integer> it = this.values.iterator();
+        int prev = it.next();
+        while (it.hasNext()) {
+            int curr = it.next();
+            if (prev != curr) {
+                return false;
+            }
+        }
+        return true;
     }
 }
